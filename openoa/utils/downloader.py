@@ -37,13 +37,16 @@ import hashlib
 import datetime
 from pathlib import Path
 from zipfile import ZipFile
+from collections.abc import Iterable
 
 import numpy as np
 import cdsapi
 import pandas as pd
 import xarray as xr
 import requests
+import earthaccess
 from tqdm import tqdm
+from pydap.net import create_session
 from requests.exceptions import SSLError
 
 from openoa.utils import met_data_processing as met
@@ -533,28 +536,33 @@ def get_era5_hourly(
 
 
 def get_merra2_monthly(
-    lat: float,
-    lon: float,
+    lat: float | tuple[float, float],
+    lon: float | tuple[float, float],
     save_pathname: str | Path,
     save_filename: str,
     start_date: str = "2000-01",
     end_date: str | None = None,
 ) -> pd.DataFrame:
-    """Get MERRA2 data directly from the NASA GES DISC service, which requires registration on the
-    GES DISC service. See: https://disc.gsfc.nasa.gov/information/documents?title=Data%20Access#python-requests.
+    """Get monthly MERRA2 wind speed, temperature, and pressure data directly from the NASA OPeNDAP
+    service for access to the Earthdata catalog at a single point (:py:attr:`lat`, :py:attr:`lon` pair).
 
     This function returns monthly MERRA2 data from the "M2IMNXLFO" dataset at the nearest grid
     point to the provided coordinates. See further details regarding the dataset at:
-    https://disc.gsfc.nasa.gov/datasets/M2IMNXLFO_5.12.4/summary.
+    https://www.earthdata.nasa.gov/data/catalog/ges-disc-m2imnxlfo-5.12.4#overview.
     Only surface wind speed, temperature and surface pressure are downloaded here.
 
     As well as returning the data as a dataframe, the data is also saved as a csv file with the
     concatenated data. These are located in the "save_pathname" directory, with "save_filename"
     prefix. This allows future loading without download from the CDS service.
 
+    See https://nasa-openscapes.github.io/earthdata-cloud-cookbook/tutorials/Earthdata_Cloud__Data_Access_OPeNDAP_Example.html
+    for more information on using OPeNDAP for data access, including API access requirements.
+
     Args:
-        lat(:obj:`float`): Latitude in WGS 84 spatial reference system (decimal degrees).
-        lon(:obj:`float`): Longitude in WGS 84 spatial reference system (decimal degrees).
+        lat(:obj:`float` | :obj:`tuple`[float, float]): Latitude in WGS 84 spatial reference system (decimal degrees),
+            or tuple with minimum and maximum latitude values to act as a bounding box.
+        lon(:obj:`float` | :obj:`tuple`[float, float]): Longitude in WGS 84 spatial reference system (decimal degrees)
+            or tuple with minimum and maximum longitude values to act as a bounding box.
         save_pathname(:obj:`str` | :obj:`Path`): The path where the downloaded reanalysis data will
             be saved.
         save_filename(:obj:`str`): The file name used to save the downloaded reanalysis data.
@@ -567,9 +575,13 @@ def get_merra2_monthly(
     Returns:
         df(:obj:`dataframe`): A dataframe containing time series of the requested reanalysis
             variables:
+
             1. windspeed_ms: the surface wind speed in m/s.
             2. temperature_K: surface air temperature in Kelvin.
             3. surf_pres_Pa: surface pressure in Pascals.
+
+            If multiple values were provided for :py:attr:`lat` and :py:attr:`lon`, then the first
+            two columns will be "lat" and "lon" values contained within the bounding box.
 
     Raises:
         ValueError: If the start_year is greater than the end_year.
@@ -577,11 +589,8 @@ def get_merra2_monthly(
     """
     logger.info("Please note access to MERRA2 data requires registration")
     logger.info(
-        "Please see: https://disc.gsfc.nasa.gov/information/documents?title=Data%20Access#python-requests"
+        "Please see: https://nasa-openscapes.github.io/earthdata-cloud-cookbook/tutorials/Earthdata_Cloud__Data_Access_OPeNDAP_Example.html"
     )
-
-    # base url containing the monthly data set M2IMNXLFO
-    base_url = r"https://goldsmr4.gesdisc.eosdis.nasa.gov/opendap/MERRA2_MONTHLY/M2IMNXLFO.5.12.4/"
 
     # create save_pathname if it does not exist
     save_pathname = Path(save_pathname).resolve()
@@ -605,86 +614,56 @@ def get_merra2_monthly(
         logger.error(f"start_date = {start_date.date()}, end_date = {end_date.date()}")
         raise ValueError("The start_date should be less than or equal to the end_date")
 
-    # list all years that will be downloaded
-    years = list(range(start_date.year, end_date.year + 1, 1))
+    kwargs = {"temporal": (start_date, end_date)}
+    use_point = True
+    if isinstance(lat, float) and isinstance(lon, float):
+        kwargs.update({"point": (lon, lat)})
+    elif isinstance(lat, Iterable) and isinstance(lon, Iterable):
+        if len(lat) != 2 or len(lon) != 2:
+            raise ValueError("'lat' and 'lon' must only have 2 values when using a bounding box.")
+        lon = (min(lon), max(lon))
+        lat = (min(lat), max(lat))
+        kwargs.update({"bounding_box": (lon[0], lat[0], lon[1], lat[1])})
+        use_point = False
+    else:
+        raise ValueError("'lat' and 'lon' must both be floats or length-2 tuples of floats.")
 
-    # download the data
-    for year in years:
-        # get the file names from the GES DISC site for the year
-        result = requests.get(f"{base_url}{year}")
+    _auth = earthaccess.login(strategy="netrc")
+    results = earthaccess.search_data(doi="10.5067/11F99Y6TXN99", **kwargs)
 
-        files = re.findall(r"(>MERRA2_\S+.nc4)", result.text)
-        files = list(dict.fromkeys(files))
-        files = [x[1:] for x in files]
+    opendap_urls = []
+    variables = "%3B/".join(("PS", "SPEEDLML", "TLML", "time", "lat", "lon"))
+    for item in results:
+        for urls in item["umm"]["RelatedUrls"]:
+            if "OPENDAP" in urls.get("Description", "").upper():
+                url = f"{urls['URL'].replace('https', 'dap4')}?dap4.ce=/{variables}"
+                opendap_urls.append(url)
 
-        # coordinate indexes
-        lat_i = ""
-        lon_i = ""
+    session = create_session()
+    ds = xr.open_mfdataset(opendap_urls, engine="pydap", session=session)
+    if use_point:
+        lat_points = [lat]
+        lon_points = [lon]
+    else:
+        lat_points = ds.lat.where((ds.lat >= lat[0]) & (ds.lat <= lat[1]), drop=True).values
+        lon_points = ds.lon.where((ds.lon >= lon[0]) & (ds.lon <= lon[1]), drop=True).values
 
-        # download each of the files and save them
-        for f in files:
-            outfile = save_pathname / f"{save_filename}_{f.split('.')[-2]}.nc"
-
-            if not outfile.is_file():
-                # download one file for determining coordinate indicies
-                if lat_i == "":
-                    url = f"{base_url}{year}/{f}" + r".nc4?PS,SPEEDLML,TLML,time,lat,lon"
-                    download_file(url, outfile)
-                    ds_nc = xr.open_dataset(outfile)
-                    ds_nc_idx = ds_nc.assign_coords(
-                        lon_idx=("lon", range(ds_nc.dims["lon"])),
-                        lat_idx=("lat", range(ds_nc.dims["lat"])),
-                    )
-                    sel = ds_nc_idx.sel(lat=lat, lon=lon, method="nearest")
-                    lon_i = f"[{sel.lon_idx.values}:{sel.lon_idx.values}]"
-                    lat_i = f"[{sel.lat_idx.values}:{sel.lat_idx.values}]"
-                    ds_nc.close()
-                    outfile.unlink()
-
-                # download file with specified coordinates
-                url = (
-                    f"{base_url}{year}/{f}"
-                    r".nc4?PS[0:0]"
-                    f"{lat_i}{lon_i}"
-                    f",SPEEDLML[0:0]{lat_i}{lon_i}"
-                    f",TLML[0:0]{lat_i}{lon_i}"
-                    f",time,lat{lat_i},lon{lon_i}"
-                )
-
-                download_file(url, outfile)
-
-    # get the saved data
-    ds_nc = xr.open_mfdataset(str(save_pathname / f"{save_filename}*.nc"))
-
-    # rename variables to conform with OpenOA
-    ds_nc = ds_nc.rename_vars(
-        {"SPEEDLML": "windspeed_ms", "TLML": "temperature_K", "PS": "surf_pres_Pa"}
+    ds = ds.sel(lat=lat_points, lon=lon_points, method="nearest")
+    col_map = {
+        "SPEEDLML": "windspeed_ms",
+        "TLML": "temperature_K",
+        "PS": "surf_pres_Pa",
+        "time": "datetime",
+    }
+    df = (
+        ds.to_dataframe(dim_order=["lat", "lon", "time"])
+        .reset_index(drop=False)
+        .drop(columns=["lat", "lon"] if use_point else [])
+        .rename(columns=col_map)
+        .dropna()
     )
 
-    # select the central node only for now
-    sel = ds_nc.sel(lat=lat, lon=lon, method="nearest")
-
-    # convert to a pandas dataframe
-    df = sel.to_dataframe()
-
-    # select required columns
-    df = df[["windspeed_ms", "temperature_K", "surf_pres_Pa"]]
-
-    # rename the index to match other datasets
-    df.index.name = "datetime"
-
-    # drop any empty rows
-    df = df.dropna()
-
-    # crop time series to only the selected time period
-    df = df.loc[start_date:end_date]
-
-    # save to csv for easy loading as required
-    df.to_csv(save_pathname / f"{save_filename}.csv", index=True)
-
-    # delete downloaded NetCDF files
-    for file in save_pathname.glob(f"{save_filename}*.nc"):
-        file.unlink()
+    df.to_csv(save_pathname / f"{save_filename}.csv", index=False)
 
     return df
 
