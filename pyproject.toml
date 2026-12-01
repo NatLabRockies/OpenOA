@@ -85,6 +85,8 @@ docs = [
 nlr-wind = ["h5pyd"]
 reanalysis = [
   "cdsapi",
+  "pydap",
+  "earthaccess",
   "xarray[parallel]",
   "h5py",  # Required for netcdf4
   "netcdf4",
