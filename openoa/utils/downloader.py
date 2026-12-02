@@ -828,7 +828,7 @@ def get_merra2_hourly(
         df["winddirection_deg"] = met.compute_wind_direction(df["u_ms"], df["v_ms"]).values
         df["rho_kgm-3"] = met.compute_air_density(df["temperature_K"], df["surf_pres_Pa"])
 
-    # df = df.loc[start_date:end_date]
+    df = df.loc[start_date:end_date]
     df.to_csv(save_pathname / f"{save_filename}.csv", index=True)
 
     return df
