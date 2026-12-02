@@ -3,6 +3,10 @@ All notable changes to this project will be documented in this file. If you make
 
 ## Unreleased
 
+- Update the `openoa/utils/downloader.py` MERRA2 reanalysis downloading routines to use the NASA's
+  new OpenDAP Earthdata system, including dependency stack updates. MERRA2 downloaders now also
+  accept length-2 tuples for `lat` and `lon` inputs to define a bounding box, rather than a single
+  point as MERRA2 no longer allows for spatial subsetting in their download queries.
 - End support for Python 3.10 now that it has hit EOL.
 - Enable support for Pandas 3.x and address minor bugs to support 2 & 3 simultaneously.
 - Replace `black` and `flake8` with `ruff` for faster and more robust linting/automated formatting.
