@@ -718,7 +718,8 @@ def get_merra2_hourly(
 
     Returns:
         df(:obj:`dataframe`): A dataframe containing time series of the requested reanalysis
-            variables:
+            variables
+
             1. u_ms: the U component of wind speed at a height of 50 m in m/s.
             2. v_ms: the V component of wind speed at a height of 50 m in m/s.
             3. temperature_K: air temperature at a height of 2 m in Kelvin.
