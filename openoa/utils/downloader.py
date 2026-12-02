@@ -631,6 +631,7 @@ def get_merra2_monthly(
 
     _auth = earthaccess.login(strategy="netrc")
     results = earthaccess.search_data(doi="10.5067/11F99Y6TXN99", **kwargs)
+    session = create_session()
 
     opendap_urls = []
     variables = "%3B/".join(("PS", "SPEEDLML", "TLML", "time", "lat", "lon"))
@@ -640,7 +641,6 @@ def get_merra2_monthly(
                 url = f"{urls['URL'].replace('https', 'dap4')}?dap4.ce=/{variables}"
                 opendap_urls.append(url)
 
-    session = create_session()
     ds = xr.open_mfdataset(opendap_urls, engine="pydap", session=session)
     if use_point:
         lat_points = [lat]
@@ -671,8 +671,8 @@ def get_merra2_monthly(
 
 
 def get_merra2_hourly(
-    lat: float,
-    lon: float,
+    lat: float | tuple[float, float],
+    lon: float | tuple[float, float],
     save_pathname: str | Path,
     save_filename: str,
     start_date: str = "2000-01",
@@ -728,7 +728,7 @@ def get_merra2_hourly(
     """
     logger.info("Please note access to MERRA2 data requires registration")
     logger.info(
-        "Please see: https://disc.gsfc.nasa.gov/information/documents?title=Data%20Access#python-requests"
+        "Please see: https://nasa-openscapes.github.io/earthdata-cloud-cookbook/tutorials/Earthdata_Cloud__Data_Access_OPeNDAP_Example.html"
     )
 
     # create save_pathname if it does not exist
@@ -754,11 +754,6 @@ def get_merra2_hourly(
         logger.error(f"start_date = {start_date.date()}, end_date = {end_date.date()}")
         raise ValueError("The start_date should be less than or equal to the end_date")
 
-    # QV2M, QV10M - specific humidity at 2 & 10 meters
-    # T2MDEW, T2MWET - dew point and wet bulb temp at 2 meters
-    # T10M - air temp at 10 m
-    # U2M, U10M, V2M, V10M - U & V wind speed at 2 & 10 meters
-    # list all years that will be downloaded
     kwargs = {"temporal": (start_date, end_date)}
     use_point = True
     if isinstance(lat, float) and isinstance(lon, float):
@@ -775,7 +770,13 @@ def get_merra2_hourly(
 
     _auth = earthaccess.login(strategy="netrc")
     results = earthaccess.search_data(doi="10.5067/VJAFPLI1CSIV", **kwargs)
+    session = create_session()
 
+    # Additional noteworthy variables excluded from the query
+    # QV2M, QV10M - specific humidity at 2 & 10 meters
+    # T2MDEW, T2MWET - dew point and wet bulb temp at 2 meters
+    # T10M - air temp at 10 m
+    # U2M, U10M, V2M, V10M - U & V wind speed at 2 & 10 meters
     opendap_urls = []
     variables = "%3B/".join(("PS", "U50M", "V50M", "T2M", "time", "lat", "lon"))
     for item in results:
@@ -788,10 +789,7 @@ def get_merra2_hourly(
     lat_points = [lat]
     lon_points = [lon]
 
-    session = create_session()
-
-    # 10 datasets at a time to reduce memory consumption (30 days is ~2.4 GB)
-    chunk = 10
+    chunk = 10  # 10 datasets at a time to reduce memory consumption (30 days is ~2.4 GB)
     with tempfile.TemporaryDirectory(dir=save_pathname) as temp_dir:
         temp_path = Path(temp_dir).resolve()
         for i, url_subset in tqdm(
@@ -824,7 +822,7 @@ def get_merra2_hourly(
         .dropna()
         .set_index("datetime")
     )
-    df.index = df.index.floor("h")  # MERRA2 hourly is 30 minute mark
+    df.index = df.index.floor("h")  # MERRA2 hourly timesteps are at 30 minutes, not bottom of hour
 
     if calc_derived_vars:
         df["windspeed_ms"] = np.sqrt(df["u_ms"] ** 2 + df["v_ms"] ** 2)
