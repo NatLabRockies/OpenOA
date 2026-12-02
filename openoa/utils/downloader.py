@@ -560,9 +560,9 @@ def get_merra2_monthly(
     for more information on using OPeNDAP for data access, including API access requirements.
 
     Args:
-        lat(:obj:`float` | :obj:`tuple`[float, float]): Latitude in WGS 84 spatial reference system (decimal degrees),
+        lat(:obj:`float` | :obj:`tuple[float, float]`): Latitude in WGS 84 spatial reference system (decimal degrees),
             or tuple with minimum and maximum latitude values to act as a bounding box.
-        lon(:obj:`float` | :obj:`tuple`[float, float]): Longitude in WGS 84 spatial reference system (decimal degrees)
+        lon(:obj:`float` | :obj:`tuple[float, float]`): Longitude in WGS 84 spatial reference system (decimal degrees)
             or tuple with minimum and maximum longitude values to act as a bounding box.
         save_pathname(:obj:`str` | :obj:`Path`): The path where the downloaded reanalysis data will
             be saved.
@@ -700,9 +700,9 @@ def get_merra2_hourly(
     prefix. This allows future loading without download from the CDS service.
 
     Args:
-        lat(:obj:`float` | :obj:`tuple`[float, float]): Latitude in WGS 84 spatial reference system (decimal degrees),
+        lat(:obj:`float` | :obj:`tuple[float, float]`): Latitude in WGS 84 spatial reference system (decimal degrees),
             or tuple with minimum and maximum latitude values to act as a bounding box.
-        lon(:obj:`float` | :obj:`tuple`[float, float]): Longitude in WGS 84 spatial reference system (decimal degrees)
+        lon(:obj:`float` | :obj:`tuple[float, float]`): Longitude in WGS 84 spatial reference system (decimal degrees)
             or tuple with minimum and maximum longitude values to act as a bounding box.
         save_pathname(:obj:`str` | :obj:`Path`): The path where the downloaded reanalysis data will
             be saved.
