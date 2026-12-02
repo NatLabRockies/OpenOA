@@ -10,15 +10,14 @@ modified to get other data sources available on GES DISC and CDS if desired.
 
 To use this module to download reanalysis data users must first create user accounts and save user
 credential files locally. Instructions can be found at
-https://disc.gsfc.nasa.gov/information/documents?title=Data%20Access#python-requests and
-https://cds.climate.copernicus.eu/how-to-api
+nasa-openscapes.github.io/earthdata-cloud-cookbook/tutorials/Earthdata_Cloud__Data_Access_OPeNDAP_Example.html
+and https://cds.climate.copernicus.eu/how-to-api
 
 In addition you can download reanalysis data directly from these source:
 
-* Hourly MERRA2 data can be downloaded directly from NASA GES DISC by selecting the
-  "Subset / Get Data" link on the following webpage:
-  https://disc.gsfc.nasa.gov/datasets/M2T1NXSLV_5.12.4/summary. Specific dates, variables, and
-  coordinates can be selected using the OPeNDAP or GES DISC Subsetter download methods.
+* Hourly MERRA2 data can be downloaded using OPeNDAP:
+  https://www.earthdata.nasa.gov/data/catalog/ges-disc-m2t1nxslv-5.12.4#overview.
+  Specific dates and variables, and coordinates can be selected using the OPeNDAP download methods.
 
 * Hourly ERA5 data can be downloaded using either the CDS web interface or the CDS API, as
   explained here: https://confluence.ecmwf.int/display/CKB/How+to+download+ERA5. Data for specific
