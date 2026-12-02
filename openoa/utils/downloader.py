@@ -794,8 +794,11 @@ def get_merra2_hourly(
     chunk = 10
     with tempfile.TemporaryDirectory(dir=save_pathname) as temp_dir:
         temp_path = Path(temp_dir).resolve()
-        for i, url_subset in enumerate(
-            [opendap_urls[i : i + chunk] for i in range(0, len(opendap_urls), chunk)]
+        for i, url_subset in tqdm(
+            enumerate([opendap_urls[i : i + chunk] for i in range(0, len(opendap_urls), chunk)]),
+            unit="",
+            unit_scale=chunk,
+            desc="files downloaded",
         ):
             ds = xr.open_mfdataset(url_subset, engine="pydap", session=session)
             if i == 0 and not use_point:
