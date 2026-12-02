@@ -690,6 +690,11 @@ def get_merra2_hourly(
     https://nasa-openscapes.github.io/earthdata-cloud-cookbook/tutorials/Earthdata_Cloud__Data_Access_OPeNDAP_Example.html
     for more information on using OPeNDAP for data access, including API access requirements.
 
+    To limit memory consumption, the download will be chunked to 10 files per iteration, then
+    geographically filtered based on :py:attr:`lat` and :py:attr:`lon`, with the intermediary
+    results saved to a temporary directory within :py:attr:`save_pathname` that is automatically
+    cleaned up after all downloads are completed and reloaded into memory.
+
     As well as returning the data as a dataframe, the data is also saved as a csv file with the
     concatenated data. These are located in the "save_pathname" directory, with "save_filename"
     prefix. This allows future loading without download from the CDS service.
