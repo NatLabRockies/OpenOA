@@ -17,6 +17,7 @@ All notable changes to this project will be documented in this file. If you make
     hyper parameter selection to use the normal distribution only when non-positive energy generation is present.
 - Fixes:
   - End support for Python 3.10 now that it has hit EOL.
+  - Update references of NREL to NLR to align with the lab's name change.
   - Enable support for Pandas 3.x and address minor bugs to support 2 & 3 simultaneously.
   - Convert testing infrastructure to rely solely on pytest and function-based tests for simplification of the testing infrastructure.
   - A Zenodo reference has been added for simplified version citations: https://doi.org/10.5281/zenodo.24293849 with
