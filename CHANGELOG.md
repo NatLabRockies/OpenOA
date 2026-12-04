@@ -1,23 +1,26 @@
 # Changelog
+
 All notable changes to this project will be documented in this file. If you make a notable change to the project, please add a line describing the change to the "unreleased" section. The maintainers will make an effort to keep the [Github Releases](https://github.com/NatLabRockies/OpenOA/releases) page up to date with this changelog. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## Unreleased
+## 3.3 - 2026-12-04
 
-- Update the `openoa/utils/downloader.py` MERRA2 reanalysis downloading routines to use the NASA's
-  new OpenDAP Earthdata system, including dependency stack updates. MERRA2 downloaders now also
-  accept length-2 tuples for `lat` and `lon` inputs to define a bounding box, rather than a single
-  point as MERRA2 no longer allows for spatial subsetting in their download queries.
-- End support for Python 3.10 now that it has hit EOL.
-- Enable support for Pandas 3.x and address minor bugs to support 2 & 3 simultaneously.
-- Replace `black` and `flake8` with `ruff` for faster and more robust linting/automated formatting.
-- Convert testing infrastructure to rely solely on pytest and function-based tests for simplification of the testing infrastructure.
-- Replaces the use of `pyGAM.GAM` with `sklearn.linear_model.TweedieRegressor` in the `MachineLearningSetup`
-  workflow to temporarily resolve the issue of pyGAM being incompatible with scikit-learn ML tooling.
-  While pyGAM uses the normal distribution by default, the TweedieRegressor is now set to use the normal,
-  combined Poisson-Gamma, and Inverse Gamma distributions with the `MonteCarloAEP` overriding the default
-  hyper parameter selection to use the normal distribution only when non-positive energy generation is present.
-- A Zenodo reference has been added for simplified version citations: https://doi.org/10.5281/zenodo.24293849 with
-  an Action to automatically upload new releases.
+- Significant updates:
+  - Update the `openoa/utils/downloader.py` MERRA2 reanalysis downloading routines to use the NASA's
+    new OpenDAP Earthdata system, including dependency stack updates. MERRA2 downloaders now also
+    accept length-2 tuples for `lat` and `lon` inputs to define a bounding box, rather than a single
+    point as MERRA2 no longer allows for spatial subsetting in their download queries.
+  - Replace `black` and `flake8` with `ruff` for faster and more robust linting/automated formatting.
+  - Replaces the use of `pyGAM.GAM` with `sklearn.linear_model.TweedieRegressor` in the `MachineLearningSetup`
+    workflow to temporarily resolve the issue of pyGAM being incompatible with scikit-learn ML tooling.
+    While pyGAM uses the normal distribution by default, the TweedieRegressor is now set to use the normal,
+    combined Poisson-Gamma, and Inverse Gamma distributions with the `MonteCarloAEP` overriding the default
+    hyper parameter selection to use the normal distribution only when non-positive energy generation is present.
+- Fixes:
+  - End support for Python 3.10 now that it has hit EOL.
+  - Enable support for Pandas 3.x and address minor bugs to support 2 & 3 simultaneously.
+  - Convert testing infrastructure to rely solely on pytest and function-based tests for simplification of the testing infrastructure.
+  - A Zenodo reference has been added for simplified version citations: https://doi.org/10.5281/zenodo.24293849 with
+    an Action to automatically upload new releases.
 
 ## v3.2 - 2026-01-29
 
