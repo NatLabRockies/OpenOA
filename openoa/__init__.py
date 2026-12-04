@@ -3,7 +3,7 @@
 from openoa.plant import PlantData
 
 
-__version__ = "3.2"
+__version__ = "3.3"
 
 
 def __attach_methods():
