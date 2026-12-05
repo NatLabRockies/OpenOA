@@ -1,5 +1,27 @@
 # Changelog
-All notable changes to this project will be documented in this file. If you make a notable change to the project, please add a line describing the change to the "unreleased" section. The maintainers will make an effort to keep the [Github Releases](https://github.com/NREL/OpenOA/releases) page up to date with this changelog. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
+
+All notable changes to this project will be documented in this file. If you make a notable change to the project, please add a line describing the change to the "unreleased" section. The maintainers will make an effort to keep the [Github Releases](https://github.com/NatLabRockies/OpenOA/releases) page up to date with this changelog. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
+
+## 3.3 - 2026-12-04
+
+- Significant updates:
+  - Update the `openoa/utils/downloader.py` MERRA2 reanalysis downloading routines to use the NASA's
+    new OpenDAP Earthdata system, including dependency stack updates. MERRA2 downloaders now also
+    accept length-2 tuples for `lat` and `lon` inputs to define a bounding box, rather than a single
+    point as MERRA2 no longer allows for spatial subsetting in their download queries.
+  - Replace `black` and `flake8` with `ruff` for faster and more robust linting/automated formatting.
+  - Replaces the use of `pyGAM.GAM` with `sklearn.linear_model.TweedieRegressor` in the `MachineLearningSetup`
+    workflow to temporarily resolve the issue of pyGAM being incompatible with scikit-learn ML tooling.
+    While pyGAM uses the normal distribution by default, the TweedieRegressor is now set to use the normal,
+    combined Poisson-Gamma, and Inverse Gamma distributions with the `MonteCarloAEP` overriding the default
+    hyper parameter selection to use the normal distribution only when non-positive energy generation is present.
+- Fixes:
+  - End support for Python 3.10 now that it has hit EOL.
+  - Update references of NREL to NLR to align with the lab's name change.
+  - Enable support for Pandas 3.x and address minor bugs to support 2 & 3 simultaneously.
+  - Convert testing infrastructure to rely solely on pytest and function-based tests for simplification of the testing infrastructure.
+  - A Zenodo reference has been added for simplified version citations: https://doi.org/10.5281/zenodo.24293849 with
+    an Action to automatically upload new releases.
 
 ## v3.2 - 2026-01-29
 
@@ -83,7 +105,7 @@ which helps avoid Pandas warnings.
 - Python 3.11 is now supported.
 - Updates the dependency requirements to minimize the number of required packages, and have a more
   expansive list of modifiers. Users can now use any combination of
-  `pip install openoa[examples, develop, docs, nrel-wind, reanalysis]` to ensure the appropriate
+  `pip install openoa[examples, develop, docs, nlr-wind, reanalysis]` to ensure the appropriate
   packages are installed for their workflow.
 - Adds a `--unit` and `--regression` flag for running pytest that works in addition to
 `pytest test/unit` or `pytest test/regression`.
