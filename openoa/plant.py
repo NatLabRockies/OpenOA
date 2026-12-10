@@ -729,20 +729,20 @@ class PlantData:
         in the column space.
         """
         if self.scada is not None:
-            self.scada.reset_index(drop=False, inplace=True)
+            self.scada = self.scada.reset_index(drop=False)
         if self.meter is not None:
-            self.meter.reset_index(drop=False, inplace=True)
+            self.meter = self.meter.reset_index(drop=False)
         if self.status is not None:
-            self.status.reset_index(drop=False, inplace=True)
+            self.status = self.status.reset_index(drop=False)
         if self.tower is not None:
-            self.tower.reset_index(drop=False, inplace=True)
+            self.tower = self.tower.reset_index(drop=False)
         if self.curtail is not None:
-            self.curtail.reset_index(drop=False, inplace=True)
+            self.curtail = self.curtail.reset_index(drop=False)
         if self.asset is not None:
-            self.asset.reset_index(drop=False, inplace=True)
+            self.asset = self.asset.reset_index(drop=False)
         if self.reanalysis is not None:
             for name in self.reanalysis:
-                self.reanalysis[name].reset_index(drop=False, inplace=True)
+                self.reanalysis[name] = self.reanalysis[name].reset_index(drop=False)
 
     @property
     def data_dict(self) -> dict[str, pd.DataFrame]:

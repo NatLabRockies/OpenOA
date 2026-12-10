@@ -309,10 +309,11 @@ class TurbineLongTermGrossEnergy(FromDictMixin, ResetValuesMixin):
         # Loop through turbine IDs
         for t in self.turbine_ids:
             # Store relevant variables in dictionary
-            dic[t] = df.loc[df.index.get_level_values("asset_id") == t].reindex(
-                columns=["WMET_HorWdSpd", "WTUR_W", "WTUR_SupWh"]
+            dic[t] = (
+                df.loc[df.index.get_level_values("asset_id") == t]
+                .reindex(columns=["WMET_HorWdSpd", "WTUR_W", "WTUR_SupWh"])
+                .sort_index()
             )
-            dic[t].sort_index(inplace=True)
 
     @logged_method_call
     def filter_turbine_data(self) -> None:
@@ -339,8 +340,8 @@ class TurbineLongTermGrossEnergy(FromDictMixin, ResetValuesMixin):
                 self._run.max_power_filter * turbine_capacity
             )  # Set maximum range for using bin-filter
 
-            scada_df.dropna(
-                subset=["WMET_HorWdSpd", "WTUR_SupWh"], inplace=True
+            scada_df = scada_df.dropna(
+                subset=["WMET_HorWdSpd", "WTUR_SupWh"]
             )  # Drop any data where scada wind speed or energy is NaN
 
             scada_df = scada_df.assign(
@@ -471,7 +472,7 @@ class TurbineLongTermGrossEnergy(FromDictMixin, ResetValuesMixin):
         )
 
         # Drop data that could not be imputed
-        self.scada_valid.dropna(subset=["energy_imputed"], inplace=True)
+        self.scada_valid = self.scada_valid.dropna(subset=["energy_imputed"])
 
     @logged_method_call
     def setupturbine_model_dict(self) -> None:
