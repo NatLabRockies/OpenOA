@@ -369,7 +369,8 @@ class TurbineLongTermGrossEnergy(FromDictMixin, ResetValuesMixin):
                 ),
             )
             # Create a 'final' flag which is true if any of the previous flags are true
-            self.scada_dict[t].loc[:, "flag_final"] = (
+            self.scada_dict[t] = self.scada_dict[t].assign(flag_final=True)
+            self.scada_dict[t].loc[scada_df.index, "flag_final"] = (
                 scada_df.flag_range
                 | scada_df.flag_window
                 | scada_df.flag_bin
