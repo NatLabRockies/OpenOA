@@ -297,7 +297,7 @@ class ElectricalLosses(FromDictMixin, ResetValuesMixin):
                 # Determine availability for each month represented
                 scada_monthly["count"] = self.scada_sum.resample("MS")["count"].sum()
                 scada_monthly["expected_count_monthly"] = (
-                    scada_monthly.index.daysinmonth
+                    scada_monthly.index.days_in_month
                     * HOURS_PER_DAY
                     * MINUTES_PER_HOUR
                     / (pd.to_timedelta(self.plant.scada.frequency).total_seconds() / 60)

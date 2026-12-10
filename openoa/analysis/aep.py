@@ -471,7 +471,7 @@ class MonteCarloAEP(FromDictMixin, ResetValuesMixin):
 
         if self.time_resolution in ("MS", "ME"):
             # Create a column with expected number of days per month (to be used when normalizing to 30-days for regression)
-            days_per_month = (pd.Series(self.aggregate.index)).dt.daysinmonth
+            days_per_month = (pd.Series(self.aggregate.index)).dt.days_in_month
             days_per_month.index = self.aggregate.index
             self.aggregate["num_days_expected"] = days_per_month
 
