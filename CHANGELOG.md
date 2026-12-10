@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file. If you make a notable change to the project, please add a line describing the change to the "unreleased" section. The maintainers will make an effort to keep the [Github Releases](https://github.com/NatLabRockies/OpenOA/releases) page up to date with this changelog. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## Unreleased
+
+- Updates the usage of `pd.infer_freq` to account for deprecation warnings raised in Pandas 3.1+
+
 ## 3.3 - 2026-12-04
 
 - Significant updates:
