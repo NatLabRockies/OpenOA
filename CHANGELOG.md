@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. If you make a notable change to the project, please add a line describing the change to the "unreleased" section. The maintainers will make an effort to keep the [Github Releases](https://github.com/NatLabRockies/OpenOA/releases) page up to date with this changelog. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## Unreleased
+
+- Fixes a longstanding issue where the `TurbineLongTermGrossEnergy` raises an error for SCADA data not starting at
+  midnight of the first day of the period of record by enforcing midnight timestamps for all daily aggregated SCADA.
+  Specifically, the `filter_sum_impute_scada` aggregates the SCADA using a midnight timestamp, but the filtering
+  data frame is based on `por_start`, which may not have a midnight timestamp. Both the aggregation and filtering data
+  frames now explicitly use a midnight timestamp for their daily index.
+
 ## 3.3 - 2026-12-04
 
 - Significant updates:
