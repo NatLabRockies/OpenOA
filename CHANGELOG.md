@@ -4,6 +4,7 @@ All notable changes to this project will be documented in this file. If you make
 
 ## Unreleased
 
+- Replaces the usage of `inplace=True` in Pandas operations with a reassignment to avoid a deprecation warning for Pandas 4.
 - Updates the usage of `pd.infer_freq` to account for deprecation warnings raised in Pandas 3.1+
 
 ## 3.3 - 2026-12-04

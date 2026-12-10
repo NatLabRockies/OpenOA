@@ -461,7 +461,7 @@ class MonteCarloAEP(FromDictMixin, ResetValuesMixin):
 
         # Create the monthly/daily data frame by summing meter energy, in GWh
         self.aggregate = df.resample(self.resample_freq)["MMTR_SupWh"].sum().to_frame() / 1e6
-        self.aggregate.rename(columns={"MMTR_SupWh": "energy_gwh"}, inplace=True)
+        self.aggregate = self.aggregate.rename(columns={"MMTR_SupWh": "energy_gwh"})
 
         # Determine how much 10-min data was missing for each year-month/daily energy value. Flag accordigly if any is missing
         # Get percentage of meter data that were NaN when summing to monthly/daily
@@ -494,9 +494,8 @@ class MonteCarloAEP(FromDictMixin, ResetValuesMixin):
             df.resample(self.resample_freq)[["IAVL_DnWh", "IAVL_ExtPwrDnWh"]].sum(), 1e6
         )  # Get sum of avail and curt losses in GWh
 
-        curt_aggregate.rename(
+        curt_aggregate = curt_aggregate.rename(
             columns={"IAVL_DnWh": "availability_gwh", "IAVL_ExtPwrDnWh": "curtailment_gwh"},
-            inplace=True,
         )
         # Merge with revenue meter monthly/daily data
         self.aggregate = self.aggregate.join(curt_aggregate)
@@ -660,7 +659,7 @@ class MonteCarloAEP(FromDictMixin, ResetValuesMixin):
                 self.aggregate.loc[p, "num_days_expected"]
                 != self.aggregate.loc[p, "num_days_actual"]
             ):
-                self.aggregate.drop(p, inplace=True)  # Drop the row from data frame
+                self.aggregate = self.aggregate.drop(p)
 
     @logged_method_call
     def calculate_long_term_losses(self):
