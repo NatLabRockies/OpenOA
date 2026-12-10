@@ -280,11 +280,9 @@ class ElectricalLosses(FromDictMixin, ResetValuesMixin):
 
         lsuffix = "_meter"
         rsuffix = "_scada"
-        suffix_kwargs = (
-            {"suffixes": (lsuffix, rsuffix)}
-            if pd_31_plus
-            else {"lsuffix": lsuffix, "rsuffix": rsuffix}
-        )
+        suffix_kwargs = {"lsuffix": lsuffix, "rsuffix": rsuffix}
+        if pd_31_plus:
+            suffix_kwargs = {"suffixes": (lsuffix, rsuffix)}
 
         # Loop through number of simulations, calculate losses each time, store results
         for n in tqdm(np.arange(self.num_sim)):
