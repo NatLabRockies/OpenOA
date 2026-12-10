@@ -12,6 +12,11 @@ from dateutil.parser import parse
 from openoa.utils._converters import series_method
 
 
+_pd_maj, _pd_min, *_ = pd.__version__.split(".")
+if future_freq_warn := (int(_pd_maj) == 3 and int(_pd_min) >= 1):
+    pd.set_option("future.infer_freq_returns_offset", True)  # noqa: FBT003
+
+
 def offset_to_seconds(offset: int | float | str | np.datetime64) -> int | float:
     """Converts pandas datetime offset alias to its corresponding number of seconds.
 
@@ -71,12 +76,13 @@ def determine_frequency(data: pd.DataFrame, index_col: str | None = None) -> str
     # Check for an offset string being available
     freq = index.freqstr
     if freq is None:
-        freq = pd.infer_freq(data.index.get_level_values("time"))
-
-    # If there is at least one missing data point, or timestamp misalignment, the above will fail,
-    # so
-    if freq is None:
-        freq = determine_frequency_seconds(data, index_col)
+        # If there is at least one missing data point, or timestamp misalignment, the above will fail
+        try:
+            freq = pd.infer_freq(data.index.get_level_values("time"))
+            if future_freq_warn:
+                freq = freq.freqstr
+        except AttributeError:
+            freq = determine_frequency_seconds(data, index_col)
     return freq
 
 
