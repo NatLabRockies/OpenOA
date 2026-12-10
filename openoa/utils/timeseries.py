@@ -76,13 +76,15 @@ def determine_frequency(data: pd.DataFrame, index_col: str | None = None) -> str
     # Check for an offset string being available
     freq = index.freqstr
     if freq is None:
+        freq = pd.infer_freq(data.index.get_level_values("time"))
         # If there is at least one missing data point, or timestamp misalignment, the above will fail
-        try:
-            freq = pd.infer_freq(data.index.get_level_values("time"))
-            if future_freq_warn:
+        if future_freq_warn:
+            try:
                 freq = freq.freqstr
-        except AttributeError:
-            freq = determine_frequency_seconds(data, index_col)
+            except AttributeError:
+                freq = None
+    if freq is None:
+        freq = determine_frequency_seconds(data, index_col)
     return freq
 
 
