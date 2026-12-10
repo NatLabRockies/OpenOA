@@ -314,7 +314,7 @@ class ElectricalLosses(FromDictMixin, ResetValuesMixin):
                 )
 
             # Drop non-concurrent timestamps and get total sums over concurrent period of record
-            self.combined_energy.dropna(inplace=True)
+            self.combined_energy = self.combined_energy.dropna()
             merge_sum = self.combined_energy.sum(axis=0)
 
             # Calculate electrical loss from difference of sum of turbine and meter energy

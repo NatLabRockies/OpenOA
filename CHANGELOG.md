@@ -4,6 +4,7 @@ All notable changes to this project will be documented in this file. If you make
 
 ## Unreleased
 
+- Replaces the usage of `inplace=True` in Pandas operations with a reassignment to avoid a deprecation warning for Pandas 4.
 - Fixes a longstanding issue where the `TurbineLongTermGrossEnergy` raises an error for SCADA data not starting at
   midnight of the first day of the period of record by enforcing midnight timestamps for all daily aggregated SCADA.
   Specifically, the `filter_sum_impute_scada` aggregates the SCADA using a midnight timestamp, but the filtering
