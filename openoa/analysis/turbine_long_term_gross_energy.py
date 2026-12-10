@@ -423,7 +423,9 @@ class TurbineLongTermGrossEnergy(FromDictMixin, ResetValuesMixin):
             scada_filt = scada[t].loc[~scada[t]["flag_final"]]  # Filter for valid data
             # Calculate daily energy sum
             scada_daily = (
-                scada_filt.groupby([pd.Grouper(freq="D", level="time")])["WTUR_SupWh"]
+                scada_filt.groupby(pd.Grouper(freq="D", level="time", convention="start"))[
+                    "WTUR_SupWh"
+                ]
                 .sum()
                 .to_frame()
             )
@@ -450,7 +452,9 @@ class TurbineLongTermGrossEnergy(FromDictMixin, ResetValuesMixin):
 
             # Create temporary data frame that is gap filled and to be used for imputing
             temp_df = pd.DataFrame(
-                index=pd.date_range(self.por_start, self.por_end, freq="D", name="time")
+                index=pd.date_range(
+                    self.por_start, self.por_end, freq="D", name="time", normalize=True
+                )
             )
             temp_df["energy_corrected"] = scada_daily["energy_corrected"]
             temp_df["percent_nan"] = scada_daily["percent_nan"]
