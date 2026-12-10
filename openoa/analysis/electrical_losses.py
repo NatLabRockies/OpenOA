@@ -33,6 +33,9 @@ NDArrayFloat = npt.NDArray[np.float64]
 MINUTES_PER_HOUR = 60
 HOURS_PER_DAY = 24
 
+_pd_maj, _pd_min, *_ = pd.__version__.split(".")
+pd_31_plus = int(_pd_maj) == 3 and int(_pd_min) >= 1
+
 
 @define(auto_attribs=True)
 class ElectricalLosses(FromDictMixin, ResetValuesMixin):
@@ -275,6 +278,14 @@ class ElectricalLosses(FromDictMixin, ResetValuesMixin):
         """
         logger.info("Calculating electrical losses")
 
+        lsuffix = "_meter"
+        rsuffix = "_scada"
+        suffix_kwargs = (
+            {"suffixes": (lsuffix, rsuffix)}
+            if pd_31_plus
+            else {"lsuffix": lsuffix, "rsuffix": rsuffix}
+        )
+
         # Loop through number of simulations, calculate losses each time, store results
         for n in tqdm(np.arange(self.num_sim)):
             _run = self.inputs.loc[n]
@@ -302,16 +313,12 @@ class ElectricalLosses(FromDictMixin, ResetValuesMixin):
                 scada_monthly = scada_monthly.loc[
                     scada_monthly["percent"] >= _run.correction_threshold, :
                 ]
-                self.combined_energy = meter_df.join(
-                    scada_monthly, lsuffix="_meter", rsuffix="_scada"
-                )
+                self.combined_energy = meter_df.join(scada_monthly, **suffix_kwargs)
 
             # If sub-monthly meter data, merge the daily data for which all turbines are reporting at all timestamps
             else:
                 # Note 'self.scada_full_count' only contains full reported data
-                self.combined_energy = self.meter_daily.join(
-                    self.scada_full_count, lsuffix="_meter", rsuffix="_scada"
-                )
+                self.combined_energy = self.meter_daily.join(self.scada_full_count, **suffix_kwargs)
 
             # Drop non-concurrent timestamps and get total sums over concurrent period of record
             self.combined_energy = self.combined_energy.dropna()
