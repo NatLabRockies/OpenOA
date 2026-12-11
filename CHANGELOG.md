@@ -8,6 +8,7 @@ All notable changes to this project will be documented in this file. If you make
 - Updates the usage of `pd.infer_freq` to account for deprecation warnings raised in Pandas 3.1+
 - Updates the usage of `pd.DataFrame.join` for 3.1's conversion of `lsuffix` and `rsuffix` to `suffixes`.
 - Replace Pandas `daysinmonth` with `days_in_month`.
+- Fix single level indexing warnings for MultiIndex columns.
 
 ## 3.3 - 2026-12-04
 
