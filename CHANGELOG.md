@@ -4,12 +4,17 @@ All notable changes to this project will be documented in this file. If you make
 
 ## Unreleased
 
-- Replaces the usage of `inplace=True` in Pandas operations with a reassignment to avoid a deprecation warning for Pandas 4.
 - Fixes a longstanding issue where the `TurbineLongTermGrossEnergy` raises an error for SCADA data not starting at
   midnight of the first day of the period of record by enforcing midnight timestamps for all daily aggregated SCADA.
   Specifically, the `filter_sum_impute_scada` aggregates the SCADA using a midnight timestamp, but the filtering
   data frame is based on `por_start`, which may not have a midnight timestamp. Both the aggregation and filtering data
   frames now explicitly use a midnight timestamp for their daily index.
+- Removes Pandas 4 warnings through the following:
+  - Replaces the usage of `inplace=True` in Pandas operations with a reassignment.
+  - Updates the usage of `pd.infer_freq` to account for deprecation warnings raised in Pandas 3.1+.
+  - Updates the usage of `pd.DataFrame.join` for 3.1's conversion of `lsuffix` and `rsuffix` to `suffixes`.
+  - Replace Pandas `daysinmonth` with `days_in_month`.
+  - Fix single level indexing warnings for MultiIndex columns.
 
 ## 3.3 - 2026-12-04
 
