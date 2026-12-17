@@ -1,7 +1,5 @@
-"""This class defines key analytical routines for performing a gap analysis on
-EYA-estimated annual energy production (AEP) and that from operational data. Categories
-considered are availability, electrical losses, and long-term gross energy. The main
-output is a 'waterfall' plot linking the EYA-estimated and operational-estiamted AEP values.
+"""This class defines key analytical routines for estimating the long-term gross energy generation
+for each turbine in a wind farm.
 """
 
 from __future__ import annotations
