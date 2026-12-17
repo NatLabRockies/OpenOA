@@ -128,8 +128,8 @@ html_theme_options = {
     "github_url": "https://github.com/NatLabRockies/OpenOA",
     "navbar_start": ["navbar-logo"],
     "show_toc_level": 3,
-    "show_nav_level": 2,
-    "navigation_depth": 2,
+    "show_nav_level": 4,
+    "navigation_depth": 4,
     "collapse_navigation": True,
     "navbar_align": "left",
     "logo": {
