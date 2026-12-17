@@ -32,3 +32,4 @@ as `aep = PlantData.MonteCarloAEP()`
    eya_gap_analysis
    wake_losses
    yaw_misalignment
+   _analysis_validators
