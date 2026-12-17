@@ -25,6 +25,7 @@ sys.path.insert(0, os.path.abspath(".."))  # noqa: PTH100
 # ones.
 extensions = [
     "sphinx.ext.autodoc",
+    "sphinx.ext.autosummary",
     "sphinx.ext.coverage",
     "sphinx.ext.mathjax",
     "sphinx.ext.ifconfig",
@@ -36,6 +37,8 @@ extensions = [
     "bokeh.sphinxext.bokeh_plot",
     "myst_nb",
 ]
+add_module_names = False
+python_maximum_signature_line_length = 100
 
 # Add any paths that contain templates here, relative to this directory.
 templates_path = ["_templates"]
