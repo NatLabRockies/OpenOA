@@ -15,6 +15,8 @@ All notable changes to this project will be documented in this file. If you make
   - Updates the usage of `pd.DataFrame.join` for 3.1's conversion of `lsuffix` and `rsuffix` to `suffixes`.
   - Replace Pandas `daysinmonth` with `days_in_month`.
   - Fix single level indexing warnings for MultiIndex columns.
+- Documentation clarifications regarding the data expectations for curtailment and availability,
+  minor updates to the API documentation formatting for improved navigability and readability.
 
 ## 3.3 - 2026-12-04
 
