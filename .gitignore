@@ -33,7 +33,6 @@ examples/data/kelmarsh/
 examples/data/penmanshiel/
 
 sphinx/examplesout.ipynb
-sphinx/_autosummary
 
 .devcontainer
 

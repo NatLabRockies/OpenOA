@@ -1,5 +1,7 @@
-"""This class defines key analytical routines for estimating the long-term gross energy generation
-for each turbine in a wind farm.
+"""This class defines key analytical routines for performing a gap analysis on
+EYA-estimated annual energy production (AEP) and that from operational data. Categories
+considered are availability, electrical losses, and long-term gross energy. The main
+output is a 'waterfall' plot linking the EYA-estimated and operational-estiamted AEP values.
 """
 
 from __future__ import annotations
@@ -307,11 +309,10 @@ class TurbineLongTermGrossEnergy(FromDictMixin, ResetValuesMixin):
         # Loop through turbine IDs
         for t in self.turbine_ids:
             # Store relevant variables in dictionary
-            dic[t] = (
-                df.loc[df.index.get_level_values("asset_id") == t]
-                .reindex(columns=["WMET_HorWdSpd", "WTUR_W", "WTUR_SupWh"])
-                .sort_index()
+            dic[t] = df.loc[df.index.get_level_values("asset_id") == t].reindex(
+                columns=["WMET_HorWdSpd", "WTUR_W", "WTUR_SupWh"]
             )
+            dic[t].sort_index(inplace=True)
 
     @logged_method_call
     def filter_turbine_data(self) -> None:
@@ -338,8 +339,8 @@ class TurbineLongTermGrossEnergy(FromDictMixin, ResetValuesMixin):
                 self._run.max_power_filter * turbine_capacity
             )  # Set maximum range for using bin-filter
 
-            scada_df = scada_df.dropna(
-                subset=["WMET_HorWdSpd", "WTUR_SupWh"]
+            scada_df.dropna(
+                subset=["WMET_HorWdSpd", "WTUR_SupWh"], inplace=True
             )  # Drop any data where scada wind speed or energy is NaN
 
             scada_df = scada_df.assign(
@@ -367,8 +368,7 @@ class TurbineLongTermGrossEnergy(FromDictMixin, ResetValuesMixin):
                 ),
             )
             # Create a 'final' flag which is true if any of the previous flags are true
-            self.scada_dict[t] = self.scada_dict[t].assign(flag_final=True)
-            self.scada_dict[t].loc[scada_df.index, "flag_final"] = (
+            self.scada_dict[t].loc[:, "flag_final"] = (
                 scada_df.flag_range
                 | scada_df.flag_window
                 | scada_df.flag_bin
@@ -423,9 +423,7 @@ class TurbineLongTermGrossEnergy(FromDictMixin, ResetValuesMixin):
             scada_filt = scada[t].loc[~scada[t]["flag_final"]]  # Filter for valid data
             # Calculate daily energy sum
             scada_daily = (
-                scada_filt.groupby(pd.Grouper(freq="D", level="time", convention="start"))[
-                    "WTUR_SupWh"
-                ]
+                scada_filt.groupby([pd.Grouper(freq="D", level="time")])["WTUR_SupWh"]
                 .sum()
                 .to_frame()
             )
@@ -452,9 +450,7 @@ class TurbineLongTermGrossEnergy(FromDictMixin, ResetValuesMixin):
 
             # Create temporary data frame that is gap filled and to be used for imputing
             temp_df = pd.DataFrame(
-                index=pd.date_range(
-                    self.por_start, self.por_end, freq="D", name="time", normalize=True
-                )
+                index=pd.date_range(self.por_start, self.por_end, freq="D", name="time")
             )
             temp_df["energy_corrected"] = scada_daily["energy_corrected"]
             temp_df["percent_nan"] = scada_daily["percent_nan"]
@@ -475,7 +471,7 @@ class TurbineLongTermGrossEnergy(FromDictMixin, ResetValuesMixin):
         )
 
         # Drop data that could not be imputed
-        self.scada_valid = self.scada_valid.dropna(subset=["energy_imputed"])
+        self.scada_valid.dropna(subset=["energy_imputed"], inplace=True)
 
     @logged_method_call
     def setupturbine_model_dict(self) -> None:
