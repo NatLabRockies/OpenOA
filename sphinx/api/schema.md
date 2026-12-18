@@ -3,8 +3,14 @@ file_format: mystnb
 mystnb:
   execution_timeout: 60
 ---
+# Plant Schema User Guide
 
-# PlantData and PlantMetaData Schema
+This guide provides an introduction to the kinds of data OpenOA utilizes, and how it should be
+organized for successful analyses. The underlying data schemas enable
+[OpenOA's analysis methods](analysis.rst) and [`PlantData`](types.rst) to automatically check if
+the required data is available and in the right format.
+
+## Plant and Plant Metadata Schema
 
 {py:class}`openoa.plant.PlantData` and {py:class}`openoa.schema.PlantMetaData` are the core data
 classes used to contain all data relevant to a wind plant and is used throughout OpenOA.
@@ -33,7 +39,7 @@ object can be created as follows, where "X_df" represents a pandas DataFrame con
 for a specific data type. Alternatively, these DataFrame arguments can be replaced by file paths to
 csv files where the data are saved.:
 
-```
+```python
 plant = PlantData(
     analysis_type=None,  # List of analysis methods for which the data will be validated
     metadata="{path_to_metadata_file}/plant_meta.yml",
@@ -66,7 +72,7 @@ of the other metadata types.
 :lines: 37-45
 ```
 
-## Data Schema User Guide
+## Data Schema
 
 The following subsections will demonstrate the required data mapping schemas to enable
 {py:class}`PlantData` to validate and and convert user-specified data to a validated

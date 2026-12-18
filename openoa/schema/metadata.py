@@ -756,10 +756,28 @@ class CurtailMetaData(FromDictMixin):
         time (str): The datetime stamp for the curtailment data, by default "time". This data should
             be of type: ``np.datetime64[ns]``, or able to be converted to a pandas DatetimeIndex.
             Additional columns describing the datetime stamps are: `frequency`
-        IAVL_ExtPwrDnWh (str): The curtailment, in kWh, column in the curtailment data, by default
-            "IAVL_ExtPwrDnWh". This data should be of type: ``float``.
-        IAVL_DnWh (str): The availability, in kWh, column in the curtailment data, by default
+        IAVL_ExtPwrDnWh (str): The curtailment loss from causes external to wind plant operational
+            capabilities, in kWh, column in the curtailment data, by default "IAVL_ExtPwrDnWh".
+            This data should be of type: ``float``.
+        IAVL_DnWh (str): The availability losses, in kWh, column in the curtailment data, by default
             "IAVL_DnWh". This data should be of type: ``float``.
+
+            Sources of availability loss generally fall under the following:
+
+            - scheduled and unscheduled maintenance (repairs)
+            - turbine faults
+            - lightning
+            - cable untwisting
+
+            The following sources generally fall out of the purview of availability, though may vary
+            based on data reporting:
+
+            - curtailment
+            - grid or plant outage
+            - icing
+            - bat or other environmental curtailment
+            - wind speeds outside of the cut-in and cut-out limits
+
         frequency (str): The frequency of `time` in the met tower data, by default "10min". The input
             should align with the `Pandas frequency offset aliases`_.
 

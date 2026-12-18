@@ -629,8 +629,8 @@ class WakeLosses(FromDictMixin, ResetValuesMixin):
 
             # For a set of wind direction bins, identify freestream turbines and calculate mean energy production and
             # wind speed
-            self.aggregate_df_sample["power_mean_freestream"] = np.nan
-            self.aggregate_df_sample["windspeed_mean_freestream"] = np.nan
+            self.aggregate_df_sample[("power_mean_freestream", "")] = np.nan
+            self.aggregate_df_sample[("windspeed_mean_freestream", "")] = np.nan
 
             wd_bins = np.arange(0.0, 360.0, self.wd_bin_width)
 
@@ -770,7 +770,9 @@ class WakeLosses(FromDictMixin, ResetValuesMixin):
                     _power_freestream_estimate = self.aggregate_df_sample.loc[
                         wd_bin_flag, "power_freestream_estimate"
                     ]
-                    self.aggregate_df_sample.loc[wd_bin_flag, "power_mean_freestream_estimate"] = (
+                    self.aggregate_df_sample.loc[
+                        wd_bin_flag, ("power_mean_freestream_estimate", "")
+                    ] = (
                         (_valid_inds * _power_freestream_estimate[freestream_turbine_ids]).sum(
                             axis=1
                         )
@@ -835,14 +837,14 @@ class WakeLosses(FromDictMixin, ResetValuesMixin):
                 ] * (~self.aggregate_df_sample["derate_flag"]).sum(axis=1)
 
             # Assign total potential power
-            self.aggregate_df_sample["potential_plant_power"] = (
+            self.aggregate_df_sample[("potential_plant_power", "")] = (
                 total_potential_freestream_power + total_derated_turbine_power
             )
 
             # Assign actual total power produced by wind plant
-            self.aggregate_df_sample["actual_plant_power"] = self.aggregate_df_sample["WTUR_W"].sum(
-                axis=1
-            )
+            self.aggregate_df_sample[("actual_plant_power", "")] = self.aggregate_df_sample[
+                "WTUR_W"
+            ].sum(axis=1)
 
             wake_losses_por = (
                 1
@@ -852,7 +854,7 @@ class WakeLosses(FromDictMixin, ResetValuesMixin):
 
             # bin wake losses by wind direction
             # group wind farm efficiency by wind direction bin
-            self.aggregate_df_sample["wind_direction_bin"] = (
+            self.aggregate_df_sample[("wind_direction_bin", "")] = (
                 self.wd_bin_width_LT_corr
                 * (
                     self.aggregate_df_sample["wind_direction_ref"] / self.wd_bin_width_LT_corr
@@ -1227,13 +1229,13 @@ class WakeLosses(FromDictMixin, ResetValuesMixin):
         frame.
         """
         if self.wind_direction_data_type == "scada":
-            self.aggregate_df["wind_direction_ref"] = met.circular_mean(
+            self.aggregate_df[("wind_direction_ref", "")] = met.circular_mean(
                 self.aggregate_df[self.wind_direction_col][self.wind_direction_asset_ids], axis=1
             )
         elif self.wind_direction_data_type == "tower":
             df_tower = self.plant.tower[[self.wind_direction_col]].unstack()
 
-            self.aggregate_df["wind_direction_ref"] = met.circular_mean(
+            self.aggregate_df[("wind_direction_ref", "")] = met.circular_mean(
                 df_tower[self.wind_direction_col][self.wind_direction_asset_ids], axis=1
             )
 
@@ -1253,7 +1255,7 @@ class WakeLosses(FromDictMixin, ResetValuesMixin):
             df_rean = df_rean.add_suffix(f"_{product}")
             df_rean = df_rean[df_rean.index.isin(self.aggregate_df.index)]
 
-            self.aggregate_df[df_rean.columns] = df_rean
+            self.aggregate_df[[(col, "") for col in df_rean.columns]] = df_rean
 
     @logged_method_call
     def _get_speedup_factors(self):
@@ -1376,21 +1378,28 @@ class WakeLosses(FromDictMixin, ResetValuesMixin):
 
         """
         # First, create hourly data frame for LT correction to match resolution of reanalysis data
-        df_1hr = self.aggregate_df_sample[
-            [
-                ("wind_direction_ref", ""),
-                ("windspeed_mean_freestream", ""),
-                ("actual_plant_power", ""),
-                ("potential_plant_power", ""),
-            ]
-            + [("WTUR_W", t) for t in self.turbine_ids]
-            + [("potential_turbine_power", t) for t in self.turbine_ids]
-            + [(f"WMETR_HorWdSpd_{self._run.reanalysis_product}", "")]
-        ].copy()
+        asset_cols = ["WTUR_W", "potential_turbine_power"]
+        non_asset_cols = [
+            "wind_direction_ref",
+            "windspeed_mean_freestream",
+            "actual_plant_power",
+            "potential_plant_power",
+            f"WMETR_HorWdSpd_{self._run.reanalysis_product}",
+        ]
+        df_1hr = self.aggregate_df_sample.loc[
+            :,
+            self.aggregate_df_sample.columns.get_level_values(0).isin(non_asset_cols)
+            | (
+                self.aggregate_df_sample.columns.get_level_values(0).isin(asset_cols)
+                & self.aggregate_df_sample.columns.get_level_values("asset_id").isin(
+                    self.turbine_ids
+                )
+            ),
+        ]
 
         df_1hr = df_1hr.resample("h").mean().dropna(how="any")
 
-        df_1hr["windspeed_mean_freestream_bin"] = df_1hr["windspeed_mean_freestream"].round()
+        df_1hr[("windspeed_mean_freestream_bin", "")] = df_1hr["windspeed_mean_freestream"].round()
 
         # Bin by integer wind speeds
         df_ws_bin = df_1hr.groupby(("windspeed_mean_freestream_bin", "")).mean()
@@ -1407,8 +1416,8 @@ class WakeLosses(FromDictMixin, ResetValuesMixin):
             df_ws_bin.loc[valid_ws_bins, f"WMETR_HorWdSpd_{self._run.reanalysis_product}"].values,
         )
 
-        df_1hr[f"windspeed_mean_freestream_corr_{self._run.reanalysis_product}"] = reg.predict(
-            df_1hr["windspeed_mean_freestream"].values.reshape(-1, 1)
+        df_1hr[(f"windspeed_mean_freestream_corr_{self._run.reanalysis_product}", "")] = (
+            reg.predict(df_1hr["windspeed_mean_freestream"].values.reshape(-1, 1))
         )
 
         # adjust the no_wakes_ws_thresh_LT_corr parameter to relect the SCADA wind speed correction as well
@@ -1443,14 +1452,14 @@ class WakeLosses(FromDictMixin, ResetValuesMixin):
 
         # Weight wake losses in each wind direction and wind speed bin by long-term frequencies to
         # estimate long-term wake losses
-        df_1hr["windspeed_bin"] = (
+        df_1hr[("windspeed_bin", "")] = (
             self.ws_bin_width_LT_corr
             * (
                 df_1hr[f"windspeed_mean_freestream_corr_{self._run.reanalysis_product}"]
                 / self.ws_bin_width_LT_corr
             ).round()
         )
-        df_1hr["wind_direction_bin"] = (
+        df_1hr[("wind_direction_bin", "")] = (
             self.wd_bin_width_LT_corr
             * (df_1hr["wind_direction_ref"] / self.wd_bin_width_LT_corr).round()
         )

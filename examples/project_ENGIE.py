@@ -204,7 +204,7 @@ def prepare(
     meter_df["time"] = pd.to_datetime(meter_df.time_utc).dt.tz_localize(None)
 
     # Drop the fields we don't need
-    meter_df.drop(["time_utc", "availability_kwh", "curtailment_kwh"], axis=1, inplace=True)
+    meter_df = meter_df.drop(["time_utc", "availability_kwh", "curtailment_kwh"], axis=1)
 
     #####################################
     # Availability and Curtailment Data #
@@ -216,7 +216,7 @@ def prepare(
     curtail_df["time"] = pd.to_datetime(curtail_df.time_utc).dt.tz_localize(None)
 
     # Drop the fields we don't need
-    curtail_df.drop(["time_utc"], axis=1, inplace=True)
+    curtail_df = curtail_df.drop(["time_utc"], axis=1)
 
     ###################
     # REANALYSIS DATA #
@@ -238,7 +238,7 @@ def prepare(
     )
 
     # Drop the fields we don't need
-    reanalysis_merra2_df.drop(["Unnamed: 0"], axis=1, inplace=True)
+    reanalysis_merra2_df = reanalysis_merra2_df.drop(["Unnamed: 0"], axis=1)
 
     # ERA5
     reanalysis_era5_df = pd.read_csv(path / "era5_wind_la_haute_borne.csv")
@@ -265,7 +265,7 @@ def prepare(
     ).values
 
     # Drop the fields we don't need
-    reanalysis_era5_df.drop(["Unnamed: 0"], axis=1, inplace=True)
+    reanalysis_era5_df = reanalysis_era5_df.drop(["Unnamed: 0"], axis=1)
 
     ##############
     # ASSET DATA #
