@@ -18,18 +18,20 @@ All models use mixin classes to provide three additional methods:
 - ``cls.reset_defaults(which="""None, a single parameter, or a list of parameters""")``, which allows
   a user to reset all of the analysis parameters back the class defaults.
 
-Every analysis class has a method called `create_AnalysisMethod` that is used to bind the class to
-:py:class:`PlantData`, so that the analysis class can be generated without additional imports, such
-as `aep = PlantData.MonteCarloAEP()`
+.. autoclass:: openoa.analysis.aep.MonteCarloAEP
+    :members:
 
-.. currentmodule:: openoa.analysis
+.. autoclass:: openoa.analysis.turbine_long_term_gross_energy.TurbineLongTermGrossEnergy
+    :members:
 
-.. autosummary::
-   :toctree: ../_autosummary
+.. autoclass:: openoa.analysis.electrical_losses.ElectricalLosses
+    :members:
 
-   turbine_long_term_gross_energy
-   electrical_losses
-   eya_gap_analysis
-   wake_losses
-   yaw_misalignment
-   _analysis_validators
+.. autoclass:: openoa.analysis.eya_gap_analysis.EYAGapAnalysis
+    :members:
+
+.. autoclass:: openoa.analysis.wake_losses.WakeLosses
+    :members:
+
+.. autoclass:: openoa.analysis.yaw_misalignment.StaticYawMisalignment
+    :members:
