@@ -41,7 +41,8 @@ pd_31_plus = int(_pd_maj) == 3 and int(_pd_min) >= 1
 class ElectricalLosses(FromDictMixin, ResetValuesMixin):
     """A serial implementation of calculating the average monthly and annual electrical losses at a
     wind power plant, and the associated uncertainty. Energy output from the turbine SCADA meter and
-    the wind plant revenue meter are used to estimate electrical losses.
+    the wind plant revenue meter are used to estimate electrical losses. The two data sources
+    may have different reporting frequencies; daily completeness is evaluated separately for each.
 
     First, the daily sums of turbine and revenue meter energy are calculated over the plant's period
     of record where all turbines and the revenue meter contan every considered timestep. Electrical
@@ -127,9 +128,9 @@ class ElectricalLosses(FromDictMixin, ResetValuesMixin):
 
         # Process the SCADA and meter data appropriately
         self.process_scada()
-        if self.plant.metadata.meter.frequency not in ("MS", "ME", "1MS"):
+        self.monthly_meter = self.plant.metadata.meter.frequency in ("MS", "ME", "1MS", "1ME")
+        if not self.monthly_meter:
             self.process_meter()
-            self.monthly_meter = False
 
     @logged_method_call
     def run(
@@ -265,10 +266,10 @@ class ElectricalLosses(FromDictMixin, ResetValuesMixin):
         expected_count = (
             HOURS_PER_DAY
             * MINUTES_PER_HOUR
-            / (ts.offset_to_seconds(self.plant.metadata.scada.frequency) / 60)
+            / (ts.offset_to_seconds(self.plant.metadata.meter.frequency) / 60)
         )
 
-        # Keep only data with all turbines reporting for every time step during the day
+        # Keep only days with meter data available for every expected time step
         self.meter_daily = self.meter_daily[self.meter_daily["count"] == expected_count]
 
     @logged_method_call
@@ -291,16 +292,20 @@ class ElectricalLosses(FromDictMixin, ResetValuesMixin):
 
             # If monthly meter data, sum the corrected daily turbine energy to monthly and merge
             if self.monthly_meter:
-                scada_monthly = self.scada_daily.resample("MS")["corrected_energy"].sum().to_frame()
+                # Match the revenue meter's month-start or month-end labels.
+                meter_frequency = self.plant.metadata.meter.frequency
+                scada_monthly = (
+                    self.scada_daily.resample(meter_frequency)["corrected_energy"].sum().to_frame()
+                )
                 scada_monthly.columns = ["WTUR_SupWh"]
 
                 # Determine availability for each month represented
-                scada_monthly["count"] = self.scada_sum.resample("MS")["count"].sum()
+                scada_monthly["count"] = self.scada_sum.resample(meter_frequency)["count"].sum()
                 scada_monthly["expected_count_monthly"] = (
                     scada_monthly.index.days_in_month
                     * HOURS_PER_DAY
                     * MINUTES_PER_HOUR
-                    / (pd.to_timedelta(self.plant.scada.frequency).total_seconds() / 60)
+                    / (ts.offset_to_seconds(self.plant.metadata.scada.frequency) / 60)
                     * self.plant.n_turbines
                 )
                 scada_monthly["percent"] = (
