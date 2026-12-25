@@ -478,12 +478,12 @@ class MonteCarloAEP(FromDictMixin, ResetValuesMixin):
             # Get actual number of days per month in the raw data
             # (used when trimming beginning and end of monthly data frame)
             # If meter data has higher resolution than monthly
-            if self.plant.metadata.meter.frequency in ("1M", "1MS"):
+            if self.plant.metadata.meter.frequency in ("MS", "ME", "1MS", "1ME"):
                 self.aggregate["num_days_actual"] = self.aggregate["num_days_expected"]
             else:
-                self.aggregate["num_days_actual"] = df.resample("MS")["MMTR_SupWh"].apply(
-                    tm.num_days
-                )
+                self.aggregate["num_days_actual"] = df.resample(self.resample_freq)[
+                    "MMTR_SupWh"
+                ].apply(tm.num_days)
 
     @logged_method_call
     def process_loss_estimates(self):

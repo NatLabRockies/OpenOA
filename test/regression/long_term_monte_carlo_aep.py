@@ -96,6 +96,41 @@ def test_monthly_inputs(subtests, aep_project):
             npt.assert_array_almost_equal(computed[key], expected[key])
 
 
+def _monthly_aggregate(project, time_resolution):
+    """Create the monthly aggregate data frame used in the AEP regression."""
+    return MonteCarloAEP(
+        project, reanalysis_products=["merra2", "era5"], time_resolution=time_resolution
+    ).aggregate
+
+
+@pytest.mark.parametrize("time_resolution", ["MS", "ME"])
+def test_monthly_end_months(aep_project, time_resolution):
+    """Test that only incomplete first and last months are removed for both month labels."""
+    df = _monthly_aggregate(aep_project, time_resolution)
+    assert df.shape[0] == 24
+    npt.assert_array_equal(df["num_days_expected"], df["num_days_actual"])
+
+    project = copy.deepcopy(aep_project)
+    project.meter = project.meter.loc["2014-01-10":"2015-12-20"]
+    df = _monthly_aggregate(project, time_resolution)
+    assert df.shape[0] == 22
+    assert (df.index[0].strftime("%Y-%m"), df.index[-1].strftime("%Y-%m")) == ("2014-02", "2015-11")
+
+
+@pytest.mark.parametrize("time_resolution", ["MS", "ME"])
+@pytest.mark.parametrize("frequency", ["MS", "ME", "1MS", "1ME"])
+def test_monthly_meter_end_months(aep_project, frequency, time_resolution):
+    """Test that monthly meter data keep the first and last months."""
+    project = copy.deepcopy(aep_project)
+    project.meter = project.meter[["MMTR_SupWh"]].resample(frequency).sum()
+    project.metadata.meter.frequency = frequency
+
+    df = _monthly_aggregate(project, time_resolution)
+    expected = _monthly_aggregate(aep_project, "MS")
+    assert df.shape[0] == 24
+    npt.assert_allclose(df["energy_gwh"], expected["energy_gwh"])
+
+
 def test_reanalysis_aggregate_monthly(reanalysis_aep_project):
     """Test reanalysis start and end dates depending on time resolution and end date argument."""
     reset_prng()
